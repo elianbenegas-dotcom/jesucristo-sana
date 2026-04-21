@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Jesucristo Sana</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p:#fff;--s:#f5f5f4;--t:#eeedea;
+  --ci:#185fa5;--bi:#e6f1fb;--bri:rgba(24,95,165,.35);
+  --cs:#3b6d11;--bs:#eaf3de;--brs:rgba(59,109,17,.3);
+  --cd:#a32d2d;--bd:#fcebeb;--brd:rgba(163,45,45,.3);
+  --cw:#854f0b;--bw:#faeeda;--brw:rgba(133,79,11,.3);
+  --ti:#1a1a19;--ts:#5f5e5a;
+  --br:rgba(0,0,0,.12);--brm:rgba(0,0,0,.22);
+  --rm:8px;--rl:12px
+}
+@media(prefers-color-scheme:dark){:root{
+  --p:#1e1e1d;--s:#2a2a28;--t:#333330;
+  --bi:#0c1e33;--bs:#0e2205;--bw:#261502;--bd:#1f0808;
+  --ti:#eeeee9;--ts:#b4b2a9;--ci:#85b7eb;--cs:#97c459;--cw:#ef9f27;--cd:#f09595;
+  --br:rgba(255,255,255,.1);--brm:rgba(255,255,255,.2)
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--t);color:var(--ti);min-height:100vh;padding:1rem}
+.w{max-width:980px;margin:0 auto}
+
+/* HEADER */
+.hdr{text-align:center;padding:1.5rem;background:var(--p);border:.5px solid var(--br);border-radius:var(--rl);margin-bottom:1.25rem}
+.cruz{font-size:34px;margin-bottom:6px}
+.hdr h1{font-size:22px;font-weight:700}
+.hdr p{font-size:13px;color:var(--ts);margin-top:4px}
+.dbst{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--ts)}
+.dot{width:8px;height:8px;border-radius:50%;background:#bbb}
+.dot.on{background:#4caf50}.dot.off{background:#e53935}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap}
+.tab{flex:1;min-width:90px;padding:10px 6px;border:.5px solid var(--br);background:var(--p);border-radius:var(--rm);cursor:pointer;font-size:13px;color:var(--ts);font-family:inherit;text-align:center;transition:all .15s}
+.tab.on{background:var(--bi);color:var(--ci);border-color:var(--bri);font-weight:600}
+.tab:hover:not(.on){background:var(--s)}
+.view{display:none}.view.on{display:block}
+
+/* CARD / FORM */
+.card{background:var(--p);border:.5px solid var(--br);border-radius:var(--rl);padding:1.25rem 1.5rem;margin-bottom:1rem}
+.stit{font-size:11px;font-weight:600;color:var(--ts);text-transform:uppercase;letter-spacing:.06em;padding-bottom:6px;border-bottom:.5px solid var(--br);margin:1.25rem 0 .75rem}
+.stit:first-child{margin-top:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-size:13px;font-weight:500;color:var(--ts)}
+.f input,.f select,.f textarea{padding:8px 10px;border:.5px solid var(--brm);border-radius:var(--rm);font-size:14px;color:var(--ti);background:var(--p);font-family:inherit;width:100%;transition:border-color .15s,box-shadow .15s}
+.f textarea{resize:vertical;min-height:70px}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--bri);box-shadow:0 0 0 2px rgba(24,95,165,.1)}
+
+/* FOTO */
+.fzone{border:1.5px dashed var(--brm);border-radius:var(--rl);padding:1.5rem;text-align:center;cursor:pointer;background:var(--s);transition:all .15s}
+.fzone:hover{border-color:var(--ci);background:var(--bi)}
+.fph{width:60px;height:60px;border-radius:50%;background:var(--t);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:24px;border:.5px solid var(--br)}
+.fprev{width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto 8px;display:none;border:2px solid var(--bri)}
+.fhint{font-size:13px;color:var(--ts)}
+
+/* BOTONES */
+.row{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap}
+.btn{padding:10px 16px;border-radius:var(--rm);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;border:none;transition:opacity .15s}
+.btn:hover{opacity:.8}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.p{background:var(--bi);color:var(--ci);border:.5px solid var(--bri);flex:1;font-size:15px;padding:11px}
+.btn.s{background:var(--bs);color:var(--cs);border:.5px solid var(--brs)}
+.btn.d{background:var(--bd);color:var(--cd);border:.5px solid var(--brd)}
+.btn.g{background:var(--s);color:var(--ts);border:.5px solid var(--brm)}
+.btn.w{background:var(--bw);color:var(--cw);border:.5px solid var(--brw)}
+.btn.sm{padding:6px 11px;font-size:12px;font-weight:400}
+
+/* EDIT BANNER */
+.ebanner{background:var(--bi);border:.5px solid var(--bri);border-radius:var(--rm);padding:10px 14px;font-size:13px;color:var(--ci);margin-bottom:1rem;display:none;align-items:center;justify-content:space-between}
+.ebanner.on{display:flex}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
+.stat{background:var(--p);border:.5px solid var(--br);border-radius:var(--rm);padding:1rem;text-align:center}
+.snum{font-size:28px;font-weight:600}.slbl{font-size:12px;color:var(--ts);margin-top:3px}
+
+/* TOOLBAR / BÚSQUEDA */
+.toolbar{display:flex;gap:8px;margin-bottom:.75rem;flex-wrap:wrap;align-items:center}
+.sw{flex:1;min-width:180px;position:relative}
+.sw input{width:100%;padding:9px 12px 9px 38px;border:.5px solid var(--brm);border-radius:var(--rm);font-size:14px;background:var(--p);color:var(--ti);font-family:inherit}
+.sw input:focus{outline:none;border-color:var(--bri)}
+.si{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none}
+.filters{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap}
+.fb{padding:5px 13px;border:.5px solid var(--brm);background:var(--p);border-radius:999px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--ts);transition:all .15s}
+.fb.on{background:var(--bi);color:var(--ci);border-color:var(--bri);font-weight:600}
+.rcount{font-size:12px;color:var(--ts);margin-bottom:.75rem}
+
+/* MEMBER CARDS */
+.mc{background:var(--p);border:.5px solid var(--br);border-radius:var(--rl);padding:1rem 1.25rem;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
+.mc:hover{border-color:var(--brm)}
+.av{width:46px;height:46px;border-radius:50%;background:var(--bi);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:var(--ci);flex-shrink:0;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.mi h3{font-size:15px;font-weight:500}
+.mi p{font-size:12px;color:var(--ts);margin-top:2px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-top:4px}
+.ba{background:var(--bs);color:var(--cs)}.bi2{background:var(--bw);color:var(--cw)}
+.acts{display:flex;gap:6px;flex-shrink:0}
+.empty,.loading{text-align:center;padding:3rem;color:var(--ts);font-size:14px;background:var(--p);border:.5px solid var(--br);border-radius:var(--rl)}
+
+/* MODAL */
+.bk{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;padding:1rem}
+.bk.on{display:flex}
+.modal{background:var(--p);border-radius:var(--rl);padding:1.5rem;max-width:520px;width:100%;border:.5px solid var(--br);max-height:90vh;overflow-y:auto}
+.mhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.mhdr span{font-weight:600;font-size:15px}
+.mx{background:none;border:none;font-size:20px;cursor:pointer;color:var(--ts)}
+.mav{width:72px;height:72px;border-radius:50%;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;background:var(--bi);color:var(--ci);overflow:hidden}
+.mav img{width:100%;height:100%;object-fit:cover}
+.mname{text-align:center;font-size:18px;font-weight:600;margin-bottom:3px}
+.mrole{text-align:center;font-size:13px;color:var(--ts);margin-bottom:1rem}
+.mrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:.5px solid var(--br);font-size:13px;gap:12px}
+.mrow:last-child{border-bottom:none}
+.mrow span:first-child{color:var(--ts);flex-shrink:0}
+.mrow span:last-child{text-align:right;word-break:break-word}
+.macts{display:flex;gap:8px;margin-top:1.25rem}
+.macts .btn{flex:1;padding:10px}
+
+/* CONFIRM */
+.cbox{background:var(--p);border-radius:var(--rl);padding:1.5rem;max-width:360px;width:100%;border:.5px solid var(--br);text-align:center}
+.cbox h3{font-size:17px;font-weight:600;margin-bottom:8px}
+.cbox p{font-size:13px;color:var(--ts);margin-bottom:1.25rem;line-height:1.5}
+.cbtns{display:flex;gap:8px}
+.cbtns .btn{flex:1;padding:10px}
+
+/* SQL BOX */
+.sqlbox{background:var(--s);border:.5px solid var(--brm);border-radius:var(--rm);padding:12px;font-size:12px;font-family:monospace;white-space:pre;overflow-x:auto;color:var(--ti);line-height:1.7;margin:8px 0}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;border-radius:var(--rm);padding:10px 18px;font-size:14px;display:none;z-index:999;max-width:320px}
+.toast.ok{background:var(--bs);color:var(--cs);border:.5px solid var(--brs)}
+.toast.err{background:var(--bd);color:var(--cd);border:.5px solid var(--brd)}
+
+@media(max-width:600px){
+  .g2{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .hdr h1{font-size:18px}
+  .toolbar{flex-direction:column}.sw{width:100%}
+  .tab{font-size:12px;padding:8px 4px}
+}
+</style>
+</head>
+<body>
+<div class="w">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="cruz">✝</div>
+  <h1>Jesucristo Sana</h1>
+  <p>Panel de administración de miembros</p>
+  <div class="dbst"><div class="dot" id="dbDot"></div><span id="dbTxt">Conectando...</span></div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" id="tNuevo"    onclick="goTab('nuevo')">➕ Nuevo miembro</button>
+  <button class="tab"   id="tMiembros" onclick="goTab('miembros')">👥 Miembros</button>
+  <button class="tab"   id="tConfig"   onclick="goTab('config')">⚙ Configuración</button>
+</div>
+
+<!-- ═══ NUEVO / EDITAR ═══ -->
+<div id="vNuevo" class="view on">
+  <div class="ebanner" id="eBan">
+    <span>✏ Editando miembro</span>
+    <button class="btn g sm" onclick="cancelEdit()">Cancelar edición</button>
+  </div>
+  <div class="card">
+    <div class="stit">Foto</div>
+    <div class="fzone" onclick="document.getElementById('aFotoIn').click()">
+      <input type="file" id="aFotoIn" accept="image/*" style="display:none" onchange="onFoto(event)">
+      <div class="fph" id="aFotoPh">📷</div>
+      <img class="fprev" id="aFotoPrev" alt="">
+      <p class="fhint">Clic para subir foto</p>
+    </div>
+
+    <div class="stit">Datos personales</div>
+    <div class="g2">
+      <div class="f"><label>Nombre/s *</label><input id="aNom" type="text" placeholder="Juan Pablo"></div>
+      <div class="f"><label>Apellido/s *</label><input id="aApe" type="text" placeholder="González"></div>
+      <div class="f"><label>DNI *</label><input id="aDni" type="text" placeholder="30.123.456" maxlength="12"></div>
+      <div class="f"><label>Fecha de nacimiento</label><input id="aNac" type="date"></div>
+      <div class="f"><label>Género</label>
+        <select id="aGen"><option value="">—</option><option>Masculino</option><option>Femenino</option><option>Otro</option></select></div>
+      <div class="f"><label>Estado civil</label>
+        <select id="aEst"><option value="">—</option><option>Soltero/a</option><option>Casado/a</option><option>Divorciado/a</option><option>Viudo/a</option><option>Unión de hecho</option></select></div>
+    </div>
+
+    <div class="stit">Contacto</div>
+    <div class="g2">
+      <div class="f"><label>Teléfono</label><input id="aTel" type="tel" placeholder="+54 9 380 123-4567"></div>
+      <div class="f"><label>Email</label><input id="aMail" type="email" placeholder="correo@ejemplo.com"></div>
+      <div class="f full"><label>Dirección</label><input id="aDir" type="text" placeholder="Calle, número, ciudad"></div>
+    </div>
+
+    <div class="stit">Datos eclesiásticos</div>
+    <div class="g2">
+      <div class="f"><label>Fecha de bautismo</label><input id="aBaut" type="date"></div>
+      <div class="f"><label>Rol</label>
+        <select id="aRol"><option value="">—</option><option>Miembro activo</option><option>Líder de grupo</option><option>Diácono/a</option><option>Pastor/a</option><option>Músico/a</option><option>Visitante</option><option>Otro</option></select></div>
+      <div class="f"><label>Ministerio</label><input id="aMin" type="text" placeholder="Alabanza, Jóvenes..."></div>
+      <div class="f"><label>¿Activo?</label>
+        <select id="aAct"><option value="si">Sí</option><option value="no">No</option></select></div>
+      <div class="f full"><label>Observaciones</label><textarea id="aObs" placeholder="Notas..."></textarea></div>
+    </div>
+
+    <div class="row">
+      <button class="btn p" id="aBtnG" onclick="guardar()">Registrar miembro</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MIEMBROS ═══ -->
+<div id="vMiembros" class="view">
+  <div class="stats">
+    <div class="stat"><div class="snum" id="stT">—</div><div class="slbl">Total</div></div>
+    <div class="stat"><div class="snum" id="stA">—</div><div class="slbl">Activos</div></div>
+    <div class="stat"><div class="snum" id="stB">—</div><div class="slbl">Bautizados</div></div>
+  </div>
+  <div class="toolbar">
+    <div class="sw">
+      <span class="si">🔍</span>
+      <input id="busq" type="text" placeholder="Buscar nombre, DNI, email, teléfono..." oninput="renderLista()">
+    </div>
+    <button class="btn s" onclick="expExcel()">📊 Excel</button>
+    <button class="btn d" onclick="expPDF()">📄 PDF</button>
+  </div>
+  <div class="filters">
+    <button class="fb on" data-f="todos"      onclick="setF(this)">Todos</button>
+    <button class="fb"    data-f="activos"    onclick="setF(this)">Activos</button>
+    <button class="fb"    data-f="inactivos"  onclick="setF(this)">Inactivos</button>
+    <button class="fb"    data-f="bautizados" onclick="setF(this)">Bautizados</button>
+  </div>
+  <div class="rcount" id="rcount"></div>
+  <div id="lista"><div class="loading">Conectando a Supabase...</div></div>
+</div>
+
+<!-- ═══ CONFIGURACIÓN ═══ -->
+<div id="vConfig" class="view">
+  <div class="card">
+    <div class="stit" style="margin-top:0">Permisos en Supabase — ejecutar una sola vez</div>
+    <p style="font-size:14px;color:var(--ts);line-height:1.6;margin-bottom:1rem">
+      Para que el formulario de miembros pueda guardar datos, entrá a <b>Supabase → SQL Editor → New query</b>, pegá este SQL y presioná <b>Run</b>:
+    </p>
+    <div class="sqlbox" id="sqlTxt">alter table miembros enable row level security;
+
+drop policy if exists "insert_publico" on miembros;
+drop policy if exists "select_publico" on miembros;
+drop policy if exists "update_publico" on miembros;
+drop policy if exists "delete_publico" on miembros;
+
+create policy "insert_publico" on miembros
+  for insert with check (true);
+
+create policy "select_publico" on miembros
+  for select using (true);
+
+create policy "update_publico" on miembros
+  for update using (true) with check (true);
+
+create policy "delete_publico" on miembros
+  for delete using (true);</div>
+    <button class="btn g sm" onclick="copiarSQL()" style="margin-top:8px">📋 Copiar SQL</button>
+
+    <div class="stit">Formulario para miembros</div>
+    <p style="font-size:14px;color:var(--ts);line-height:1.6">
+      El archivo <b>index.html</b> es el formulario que deben abrir tus miembros.<br>
+      Subilo a <a href="https://app.netlify.com/drop" target="_blank" style="color:var(--ci)">Netlify Drop</a> (gratis, arrastrás el archivo) y compartí el link por WhatsApp.
+    </p>
+    <div style="margin-top:1rem">
+      <label style="font-size:13px;font-weight:500;color:var(--ts);display:block;margin-bottom:6px">Link del formulario (pegalo cuando tengas el de Netlify)</label>
+      <div style="display:flex;gap:8px">
+        <input id="linkForm" type="text" placeholder="https://tu-sitio.netlify.app" style="flex:1;padding:9px 10px;border:.5px solid var(--brm);border-radius:var(--rm);font-size:14px;color:var(--ti);background:var(--p);font-family:inherit">
+        <button class="btn s" onclick="abrirWA()" style="white-space:nowrap;padding:9px 14px">📲 WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- MODAL DETALLE -->
+<div class="bk" id="bdDet" onclick="closeBk(event,'bdDet')">
+  <div class="modal">
+    <div class="mhdr"><span>Ficha del miembro</span><button class="mx" onclick="cerrar('bdDet')">✕</button></div>
+    <div id="detBody"></div>
+    <div class="macts">
+      <button class="btn p sm" style="font-size:14px;padding:10px" onclick="editDesde()">✏ Editar</button>
+      <button class="btn d sm" style="font-size:14px;padding:10px" onclick="delDesde()">🗑 Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="bk" id="bdConf">
+  <div class="cbox">
+    <h3>¿Eliminar miembro?</h3>
+    <p id="confTxt"></p>
+    <div class="cbtns">
+      <button class="btn g" onclick="cerrar('bdConf')">Cancelar</button>
+      <button class="btn d" id="confOk">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  CREDENCIALES — YA CONFIGURADAS
+// ═══════════════════════════════════════════
+const SB_URL = 'https://yysavxkygdvnhybxanku.supabase.co';
+const SB_KEY = 'sb_publishable_KkTe1mLP14XbpoGeHgjl_A_YfwH6ypZ';
+// ═══════════════════════════════════════════
+
+let miembros=[], idx={}, aFoto=null, editId=null, modalId=null, filtro='todos';
+
+// INIT
+(async()=>{
+  await conectar();
+})();
+
+// SUPABASE
+async function sbFetch(method,path,body){
+  const h={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};
+  if(method==='POST'||method==='PATCH') h['Prefer']='return=representation';
+  const o={method,headers:h};
+  if(body!==undefined) o.body=JSON.stringify(body);
+  return fetch(SB_URL+path,o);
+}
+
+async function conectar(){
+  try{
+    const r=await sbFetch('GET','/rest/v1/miembros?select=id&limit=1');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    setDB(true); await cargar();
+  }catch(e){
+    setDB(false);
+    g('lista').innerHTML='<div class="empty">No se pudo conectar a Supabase.<br>Verificá tu conexión a internet.</div>';
+  }
+}
+
+async function cargar(){
+  g('lista').innerHTML='<div class="loading">Cargando miembros...</div>';
+  try{
+    const r=await sbFetch('GET','/rest/v1/miembros?select=*&order=apellido.asc,nombre.asc');
+    if(!r.ok) throw new Error(await r.text());
+    miembros=await r.json();
+    rebuildIdx(); updateStats(); renderLista();
+  }catch(e){ g('lista').innerHTML='<div class="empty">Error al cargar: '+esc(e.message)+'</div>'; }
+}
+
+function setDB(on){
+  g('dbDot').className='dot '+(on?'on':'off');
+  g('dbTxt').textContent=on?'Conectado a Supabase ☁':'Sin conexión — verificá internet';
+}
+
+// TABS
+function goTab(v){
+  ['nuevo','miembros','config'].forEach(x=>{
+    g('t'+cap(x)).classList.toggle('on',x===v);
+    g('v'+cap(x)).classList.toggle('on',x===v);
+  });
+  if(v==='miembros') cargar();
+}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+// FOTO
+function onFoto(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const MAX=500,c=document.createElement('canvas');
+      let w=img.width,h=img.height;
+      if(w>h){if(w>MAX){h=Math.round(h*MAX/w);w=MAX;}}
+      else   {if(h>MAX){w=Math.round(w*MAX/h);h=MAX;}}
+      c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      aFoto=c.toDataURL('image/jpeg',0.8);
+      const prev=g('aFotoPrev'); prev.src=aFoto; prev.style.display='block';
+      g('aFotoPh').style.display='none';
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// GUARDAR
+async function guardar(){
+  const nom=g('aNom').value.trim(),ape=g('aApe').value.trim(),dni=g('aDni').value.trim();
+  if(!nom){toast('Nombre obligatorio','err');return;}
+  if(!ape){toast('Apellido obligatorio','err');return;}
+  if(!dni){toast('DNI obligatorio','err');return;}
+  const dup=miembros.find(m=>m.dni===dni&&String(m.id)!==String(editId));
+  if(dup){toast('Ya existe un miembro con ese DNI','err');return;}
+  const fotoAnt=editId?(getMb(editId)||{}).foto||null:null;
+  const datos={
+    nombre:nom,apellido:ape,dni,
+    fecha_nac:g('aNac').value||null, genero:g('aGen').value||null,
+    estado_civil:g('aEst').value||null, telefono:g('aTel').value.trim()||null,
+    email:g('aMail').value.trim()||null, direccion:g('aDir').value.trim()||null,
+    fecha_bautismo:g('aBaut').value||null, rol:g('aRol').value||null,
+    ministerio:g('aMin').value.trim()||null, activo:g('aAct').value==='si',
+    observaciones:g('aObs').value.trim()||null, foto:aFoto||fotoAnt,
+  };
+  const btn=g('aBtnG'); btn.textContent='Guardando…'; btn.disabled=true;
+  try{
+    const r=editId
+      ?await sbFetch('PATCH',`/rest/v1/miembros?id=eq.${editId}`,datos)
+      :await sbFetch('POST','/rest/v1/miembros',datos);
+    if(!r.ok) throw new Error(await r.text());
+    await cargar();
+    toast(editId?'Actualizado ✓':'Registrado ✓','ok');
+    limpiar(); goTab('miembros');
+  }catch(e){toast('Error: '+e.message,'err');}
+  finally{btn.textContent=editId?'Guardar cambios':'Registrar miembro';btn.disabled=false;}
+}
+
+// EDITAR
+function editMb(id){
+  const m=getMb(id); if(!m){toast('No encontrado','err');return;}
+  editId=String(m.id);
+  sv('aNom',m.nombre);sv('aApe',m.apellido);sv('aDni',m.dni);
+  sv('aNac',m.fecha_nac||'');sv('aGen',m.genero||'');sv('aEst',m.estado_civil||'');
+  sv('aTel',m.telefono||'');sv('aMail',m.email||'');sv('aDir',m.direccion||'');
+  sv('aBaut',m.fecha_bautismo||'');sv('aRol',m.rol||'');sv('aMin',m.ministerio||'');
+  sv('aAct',m.activo===true?'si':'no');sv('aObs',m.observaciones||'');
+  aFoto=null;
+  const prev=g('aFotoPrev');
+  if(m.foto){prev.src=m.foto;prev.style.display='block';g('aFotoPh').style.display='none';}
+  else{prev.style.display='none';g('aFotoPh').style.display='flex';}
+  g('eBan').classList.add('on'); g('aBtnG').textContent='Guardar cambios';
+  cerrar('bdDet'); goTab('nuevo'); window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelEdit(){editId=null;limpiar();}
+function editDesde(){editMb(modalId);}
+
+// ELIMINAR
+function pedirDel(id){
+  const m=getMb(id); if(!m) return;
+  g('confTxt').textContent=`¿Eliminar a ${m.nombre} ${m.apellido}? No se puede deshacer.`;
+  g('confOk').onclick=()=>elimMb(String(m.id));
+  g('bdConf').classList.add('on');
+}
+function delDesde(){cerrar('bdDet');pedirDel(modalId);}
+async function elimMb(id){
+  cerrar('bdConf');
+  try{
+    const r=await sbFetch('DELETE',`/rest/v1/miembros?id=eq.${id}`);
+    if(!r.ok) throw new Error(await r.text());
+    await cargar(); toast('Eliminado ✓','ok');
+  }catch(e){toast('Error: '+e.message,'err');}
+}
+
+// MODAL DETALLE
+function verDetalle(id){
+  const m=getMb(id); if(!m) return;
+  modalId=String(m.id);
+  const ini=((m.nombre||'')[0]+(m.apellido||'')[0]).toUpperCase();
+  const av=m.foto?`<div class="mav"><img src="${esc(m.foto)}" alt=""></div>`:`<div class="mav">${ini}</div>`;
+  const activo=m.activo===true;
+  const edad=m.fecha_nac?calcEdad(m.fecha_nac)+' años':'—';
+  const rows=[
+    ['DNI',esc(m.dni||'—')],
+    ['Nacimiento',m.fecha_nac?fmt(m.fecha_nac)+' ('+edad+')':'—'],
+    ['Género',esc(m.genero||'—')],['Estado civil',esc(m.estado_civil||'—')],
+    ['Teléfono',esc(m.telefono||'—')],['Email',esc(m.email||'—')],
+    ['Dirección',esc(m.direccion||'—')],
+    ['Bautismo',m.fecha_bautismo?fmt(m.fecha_bautismo):'—'],
+    ['Rol',esc(m.rol||'—')],['Ministerio',esc(m.ministerio||'—')],
+    ['Estado',activo?'✅ Activo':'⏳ Inactivo'],
+    ['Observaciones',esc(m.observaciones||'—')],
+  ];
+  g('detBody').innerHTML=`${av}
+    <div class="mname">${esc(m.nombre)} ${esc(m.apellido)}</div>
+    <div class="mrole">${esc(m.rol||'Miembro')}</div>
+    ${rows.map(([k,v])=>`<div class="mrow"><span>${k}</span><span>${v}</span></div>`).join('')}`;
+  g('bdDet').classList.add('on');
+}
+
+// LISTADO + FILTROS
+function setF(btn){
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on'); filtro=btn.dataset.f; renderLista();
+}
+function renderLista(){
+  const q=(g('busq')?.value||'').toLowerCase().trim();
+  let fil=q
+    ?miembros.filter(m=>
+        (m.nombre+' '+m.apellido).toLowerCase().includes(q)||
+        (m.apellido+' '+m.nombre).toLowerCase().includes(q)||
+        (m.dni||'').includes(q)||(m.email||'').toLowerCase().includes(q)||
+        (m.telefono||'').includes(q))
+    :[...miembros];
+  if(filtro==='activos')    fil=fil.filter(m=>m.activo===true);
+  if(filtro==='inactivos')  fil=fil.filter(m=>m.activo!==true);
+  if(filtro==='bautizados') fil=fil.filter(m=>m.fecha_bautismo);
+  const rc=g('rcount');
+  if(rc) rc.textContent=fil.length===miembros.length
+    ?`${miembros.length} miembro${miembros.length!==1?'s':''}`
+    :`${fil.length} de ${miembros.length}`;
+  const c=g('lista'); if(!c) return;
+  if(!fil.length){
+    c.innerHTML=miembros.length===0
+      ?'<div class="empty">Sin miembros aún. Usá ➕ Nuevo miembro para agregar.</div>'
+      :'<div class="empty">Sin resultados para esa búsqueda.</div>';
+    return;
+  }
+  c.innerHTML=fil.map(m=>{
+    const id=String(m.id);
+    const ini=((m.nombre||'')[0]+(m.apellido||'')[0]).toUpperCase();
+    const av=m.foto?`<div class="av"><img src="${esc(m.foto)}" loading="lazy"></div>`:`<div class="av">${ini}</div>`;
+    const activo=m.activo===true;
+    const badge=activo?'<span class="badge ba">Activo</span>':'<span class="badge bi2">Inactivo</span>';
+    return`<div class="mc" data-id="${id}" onclick="verDetalle(this.dataset.id)">
+      ${av}
+      <div class="mi"><h3>${esc(m.nombre)} ${esc(m.apellido)}</h3>
+        <p>DNI: ${esc(m.dni)}${m.rol?' · '+esc(m.rol):''}</p>${badge}</div>
+      <div class="acts" onclick="event.stopPropagation()">
+        <button class="btn p sm" data-id="${id}" onclick="editMb(this.dataset.id)">✏</button>
+        <button class="btn d sm" data-id="${id}" onclick="pedirDel(this.dataset.id)">🗑</button>
+      </div></div>`;
+  }).join('');
+}
+function updateStats(){
+  const s=(id,v)=>{const el=g(id);if(el)el.textContent=v;};
+  s('stT',miembros.length);
+  s('stA',miembros.filter(m=>m.activo===true).length);
+  s('stB',miembros.filter(m=>m.fecha_bautismo).length);
+}
+
+// EXPORTAR
+function expExcel(){
+  if(!miembros.length){toast('Sin datos','err');return;}
+  const rows=miembros.map(m=>({'Apellido':m.apellido||'','Nombre':m.nombre||'','DNI':m.dni||'',
+    'Nacimiento':fmt(m.fecha_nac),'Género':m.genero||'','Estado civil':m.estado_civil||'',
+    'Teléfono':m.telefono||'','Email':m.email||'','Dirección':m.direccion||'',
+    'Bautismo':fmt(m.fecha_bautismo),'Rol':m.rol||'','Ministerio':m.ministerio||'',
+    'Activo':m.activo===true?'Sí':'No','Observaciones':m.observaciones||''}));
+  const ws=XLSX.utils.json_to_sheet(rows);
+  ws['!cols']=[10,15,14,13,12,14,16,28,30,13,18,18,8,30].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Miembros');
+  XLSX.writeFile(wb,`Jesucristo_Sana_miembros_${fechaHoy()}.xlsx`);
+  toast('Excel descargado ✓','ok');
+}
+function expPDF(){
+  if(!miembros.length){toast('Sin datos','err');return;}
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  doc.setFontSize(15);doc.setFont('helvetica','bold');
+  doc.text('Jesucristo Sana — Registro de Miembros',14,14);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');
+  doc.text('Generado: '+new Date().toLocaleDateString('es-AR'),14,20);
+  doc.text(`Total: ${miembros.length}  |  Activos: ${miembros.filter(m=>m.activo===true).length}  |  Bautizados: ${miembros.filter(m=>m.fecha_bautismo).length}`,14,25);
+  doc.autoTable({startY:30,
+    head:[['Apellido y Nombre','DNI','Nacimiento','Teléfono','Email','Rol','Ministerio','Activo']],
+    body:miembros.map(m=>[(m.apellido||'')+', '+(m.nombre||''),m.dni||'',fmt(m.fecha_nac),m.telefono||'',m.email||'',m.rol||'',m.ministerio||'',m.activo===true?'Sí':'No']),
+    styles:{fontSize:8,cellPadding:2.5},
+    headStyles:{fillColor:[24,95,165],textColor:255,fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[240,246,251]},
+    columnStyles:{0:{cellWidth:44},1:{cellWidth:22},2:{cellWidth:22},3:{cellWidth:28},4:{cellWidth:42},5:{cellWidth:24},6:{cellWidth:26},7:{cellWidth:12}},
+  });
+  doc.save(`Jesucristo_Sana_miembros_${fechaHoy()}.pdf`);
+  toast('PDF descargado ✓','ok');
+}
+
+// SQL / WhatsApp
+function copiarSQL(){
+  const txt=g('sqlTxt').textContent;
+  navigator.clipboard?.writeText(txt).then(()=>toast('SQL copiado ✓','ok')).catch(()=>fbCopy(txt));
+  if(!navigator.clipboard) fbCopy(txt);
+}
+function abrirWA(){
+  const link=g('linkForm').value.trim();
+  if(!link){toast('Pegá el link del formulario primero','err');return;}
+  const msg=encodeURIComponent('Hola! Te invitamos a completar tus datos como miembro de Jesucristo Sana: '+link);
+  window.open('https://wa.me/?text='+msg,'_blank');
+}
+
+// UTILS
+function rebuildIdx(){idx={};miembros.forEach((m,i)=>idx[String(m.id)]=i);}
+function getMb(id){const i=idx[String(id)];return i!==undefined?miembros[i]:null;}
+function cerrar(id){g(id).classList.remove('on');}
+function closeBk(e,id){if(e.target.id===id)cerrar(id);}
+function g(id){return document.getElementById(id);}
+function sv(id,val){const el=g(id);if(el)el.value=val||'';}
+function esc(s){if(s==null)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmt(f){if(!f)return'—';const[y,m,d]=String(f).split('-');return`${d}/${m}/${y}`;}
+function calcEdad(f){const h=new Date(),n=new Date(f);let e=h.getFullYear()-n.getFullYear();if(h<new Date(h.getFullYear(),n.getMonth(),n.getDate()))e--;return e;}
+function fechaHoy(){return new Date().toLocaleDateString('es-AR').replace(/\//g,'-');}
+function fbCopy(txt){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Copiado ✓','ok');}
+function limpiar(){
+  ['aNom','aApe','aDni','aNac','aTel','aMail','aDir','aBaut','aMin','aObs'].forEach(id=>sv(id,''));
+  ['aGen','aEst','aRol'].forEach(id=>{const el=g(id);if(el)el.selectedIndex=0;});
+  sv('aAct','si');aFoto=null;editId=null;
+  g('aFotoPrev').style.display='none';g('aFotoPh').style.display='flex';
+  g('aFotoIn').value='';g('eBan').classList.remove('on');g('aBtnG').textContent='Registrar miembro';
+}
+let toastT;
+function toast(msg,type='ok'){
+  const el=g('toast');el.textContent=(type==='ok'?'✓ ':'✗ ')+msg;
+  el.className='toast '+type;el.style.display='block';
+  clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',3500);
+}
+</script>
+</body>
+</html>
